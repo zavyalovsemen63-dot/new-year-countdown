@@ -1,43 +1,144 @@
-<!DOCTYPE html>
-<html lang="ru">
+<!doctype html>
+<html lang="ru" data-theme="dark">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>До Нового года</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎄</text></svg>">
+<meta name="description" content="Отсчёт до Нового года и школьных каникул.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23c4573d' stroke-width='1.4'/%3E%3Cpath d='M16 5v22M5 16h22' stroke='%23c4573d' stroke-width='.8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-  <canvas id="snow"></canvas>
-  <canvas id="fireworks"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div class="flakes" id="flakes" aria-hidden="true"></div>
 
-  <main class="wrap">
-    <header class="head">
-      <div class="year" id="ny-year">—</div>
-      <h1>До Нового года</h1>
-      <div class="countdown big" id="ny-timer"></div>
-    </header>
+<div class="sheet">
+  <header class="bar">
+    <span class="bar-item mono">Новый год · <span id="ny-year">2027</span></span>
+    <span class="bar-line" aria-hidden="true"></span>
+    <span class="bar-item mono hide-sm" id="today">20 декабря</span>
+    <button class="tv" id="tv" type="button" aria-pressed="false" title="Режим для телевизора (T)">
+      <span class="tv-dot" aria-hidden="true"></span>
+      <span class="tv-txt">ТВ</span>
+    </button>
+    <button class="theme" id="theme" type="button" aria-pressed="false">
+      <span class="theme-dot" aria-hidden="true"></span>
+      <span class="theme-txt">День</span>
+    </button>
+  </header>
 
-    <section class="cards">
-      <article class="card" id="hs-card">
-        <h2>🎒 Начало каникул</h2>
-        <p class="date" id="hs-date">—</p>
-        <div class="countdown" id="hs-timer"></div>
-        <p class="status" id="hs-status"></p>
-      </article>
+  <main class="page">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow mono"><span class="dot" aria-hidden="true"></span><span id="eyebrow">до полуночи 1 января</span></p>
+        <h1 class="title">До Нового<br><em>года</em></h1>
+        <p class="lede">Тихо, по секундам. До каникул и мандаринов.</p>
+      </div>
 
-      <article class="card" id="he-card">
-        <h2>📚 Конец каникул</h2>
-        <p class="date" id="he-date">—</p>
-        <div class="countdown" id="he-timer"></div>
-        <p class="status" id="he-status"></p>
-      </article>
+      <div class="dial">
+        <div class="dial-face">
+          <svg class="dial-svg" viewBox="0 0 300 300" role="img" aria-label="Часы с часовой, минутной и секундной стрелками">
+            <circle class="ring" cx="150" cy="150" r="130"></circle>
+            <g class="ticks" id="ticks"></g>
+            <g class="nums" aria-hidden="true">
+              <text x="150" y="52">XII</text>
+              <text x="252" y="150">III</text>
+              <text x="150" y="250">VI</text>
+              <text x="48" y="150">IX</text>
+            </g>
+            <g class="hand hour" id="hand-hour"><line x1="150" y1="150" x2="150" y2="88"></line></g>
+            <g class="hand minute" id="hand-minute"><line x1="150" y1="150" x2="150" y2="64"></line></g>
+            <g class="hand second" id="hand-second">
+              <line class="s-line" x1="150" y1="172" x2="150" y2="54"></line>
+              <circle class="s-tip" cx="150" cy="54" r="2.6"></circle>
+            </g>
+            <circle class="hub" cx="150" cy="150" r="2.4"></circle>
+          </svg>
+        </div>
+        <p class="dial-cap mono" id="dial-cap">до 1 I · 00:00</p>
+
+        <svg class="orn" viewBox="0 0 80 80" aria-hidden="true">
+          <path d="M40 6 V74 M6 40 H74"></path>
+          <path d="M16 16 L64 64 M64 16 L16 64"></path>
+          <circle cx="40" cy="40" r="3"></circle>
+        </svg>
+      </div>
+
+      <div class="count">
+        <div class="days">
+          <span class="days-num" id="days">11</span>
+          <span class="days-word" id="days-word">дней</span>
+        </div>
+        <span class="count-rule" aria-hidden="true"></span>
+        <div class="parts">
+          <div class="part"><span class="v mono" id="hours">00</span><span class="k mono">час</span></div>
+          <span class="colon mono" aria-hidden="true">:</span>
+          <div class="part"><span class="v mono" id="minutes">00</span><span class="k mono">мин</span></div>
+          <span class="colon mono" aria-hidden="true">:</span>
+          <div class="part"><span class="v mono" id="seconds">00</span><span class="k mono">сек</span></div>
+        </div>
+      </div>
     </section>
 
-    <footer class="foot">❄ С Новым годом ❄</footer>
+    <section class="year" aria-label="Прогресс года">
+      <div class="year-head">
+        <span class="mono dim">год <span id="year-num">2026</span></span>
+        <span class="mono" id="year-pct">96 %</span>
+      </div>
+      <div class="year-track"><span class="year-fill" id="year-fill"></span></div>
+    </section>
+
+    <section class="agenda" id="agenda">
+      <div class="sec-head">
+        <h2>Каникулы</h2>
+        <span class="mono dim" id="hol-range">29 XII — 11 I</span>
+      </div>
+      <ul class="rows">
+        <li class="row" id="row-start">
+          <span class="idx mono">01</span>
+          <span class="name">Начало каникул</span>
+          <span class="date mono" id="start-date">29 декабря</span>
+          <span class="left mono"><b id="start-days">9</b><span id="start-word">дней</span></span>
+        </li>
+        <li class="row" id="row-end">
+          <span class="idx mono">02</span>
+          <span class="name">Конец каникул</span>
+          <span class="date mono" id="end-date">11 января</span>
+          <span class="left mono"><b id="end-days">22</b><span id="end-word">дня</span></span>
+        </li>
+      </ul>
+      <p class="agenda-note mono">
+        <span id="note-left">каникулы · 14 дней</span>
+        <span id="note-right">после Нового года · 11 дней</span>
+      </p>
+    </section>
+
+    <section class="quote" aria-label="Цитата" aria-live="polite">
+      <p class="quote-k mono dim">
+        <span class="dot" aria-hidden="true"></span>
+        цитата · <span id="quote-n">001</span>
+        <span class="quote-sep" aria-hidden="true">·</span>
+        <span class="quote-every">смена раз в 5 минут</span>
+      </p>
+      <blockquote class="quote-t" id="quote-text">Пусть следующий год будет тише и теплее предыдущего.</blockquote>
+      <p class="quote-s mono dim" id="quote-src">авторская мысль</p>
+      <div class="quote-bar" aria-hidden="true"><span class="quote-fill" id="quote-fill"></span></div>
+    </section>
   </main>
 
-  <script src="script.js"></script>
+  <footer class="foot">
+    <span class="mono dim" id="foot-years">2026 → 2027</span>
+    <span class="foot-mid">С Новым годом</span>
+    <span class="mono dim">по местному времени</span>
+  </footer>
+</div>
+
+<div class="flakes flakes-front" id="flakes-front" aria-hidden="true"></div>
+<script src="quotes.js"></script>
+<script src="script.js"></script>
 </body>
 </html>
