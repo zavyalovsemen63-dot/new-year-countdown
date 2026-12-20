@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>До Нового года</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎄</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <canvas id="snow"></canvas>
+  <canvas id="fireworks"></canvas>
+
+  <main class="wrap">
+    <header class="head">
+      <div class="year" id="ny-year">—</div>
+      <h1>До Нового года</h1>
+      <div class="countdown big" id="ny-timer"></div>
+    </header>
+
+    <section class="cards">
+      <article class="card" id="hs-card">
+        <h2>🎒 Начало каникул</h2>
+        <p class="date" id="hs-date">—</p>
+        <div class="countdown" id="hs-timer"></div>
+        <p class="status" id="hs-status"></p>
+      </article>
+
+      <article class="card" id="he-card">
+        <h2>📚 Конец каникул</h2>
+        <p class="date" id="he-date">—</p>
+        <div class="countdown" id="he-timer"></div>
+        <p class="status" id="he-status"></p>
+      </article>
+    </section>
+
+    <footer class="foot">❄ С Новым годом ❄</footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

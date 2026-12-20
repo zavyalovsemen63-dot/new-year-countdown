@@ -1,0 +1,177 @@
+:root{
+  --gold:#ffd76a;
+  --gold-2:#ffb347;
+  --ice:#a8d8ff;
+  --border:rgba(255,255,255,.16);
+}
+
+*{box-sizing:border-box;}
+
+html,body{height:100%;}
+
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:"Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  color:#eaf2ff;
+  overflow-x:hidden;
+  background:
+    radial-gradient(1200px 700px at 50% -15%, #1c3f86 0%, rgba(28,63,134,0) 60%),
+    radial-gradient(900px 500px at 85% 110%, #2a1c6b 0%, rgba(42,28,107,0) 60%),
+    linear-gradient(180deg, #04081a 0%, #081231 45%, #0b1a45 100%);
+  background-attachment:fixed;
+}
+
+/* ------- Канвасы ------- */
+canvas{
+  position:fixed;
+  inset:0;
+  display:block;
+  pointer-events:none;
+}
+#snow{ z-index:1; }
+#fireworks{ z-index:2; }
+
+/* ------- Контент ------- */
+.wrap{
+  position:relative;
+  z-index:3;
+  max-width:980px;
+  margin:0 auto;
+  padding:clamp(24px,5vw,56px) 16px 48px;
+  text-align:center;
+}
+
+.year{
+  font-size:13px;
+  letter-spacing:.45em;
+  text-transform:uppercase;
+  color:rgba(168,216,255,.7);
+  margin-bottom:6px;
+}
+
+h1{
+  margin:0 0 26px;
+  font-size:clamp(26px,5vw,52px);
+  line-height:1.1;
+  letter-spacing:.01em;
+  background:linear-gradient(180deg,#ffffff 0%,#ffeeb8 45%,#ffb347 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  filter:drop-shadow(0 0 22px rgba(255,190,80,.35));
+}
+
+/* ------- Таймеры ------- */
+.countdown{
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:clamp(8px,1.6vw,16px);
+}
+
+.unit{
+  min-width:76px;
+  flex:0 1 auto;
+  padding:12px 10px;
+  border-radius:16px;
+  background:linear-gradient(180deg, rgba(255,255,255,.11), rgba(255,255,255,.025));
+  border:1px solid var(--border);
+  box-shadow:
+    0 10px 26px rgba(0,0,0,.38),
+    inset 0 1px 0 rgba(255,255,255,.18);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  text-align:center;
+}
+
+.num{
+  font-size:clamp(24px,4vw,38px);
+  font-weight:800;
+  line-height:1.05;
+  font-variant-numeric:tabular-nums;
+  background:linear-gradient(180deg,#ffffff 0%, var(--gold) 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  filter:drop-shadow(0 0 12px rgba(255,200,90,.45));
+}
+
+.lbl{
+  margin-top:6px;
+  font-size:11px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:rgba(190,215,255,.72);
+}
+
+.countdown.big .unit{ min-width:clamp(84px,11vw,116px); padding:18px 12px; }
+.countdown.big .num{ font-size:clamp(32px,6.5vw,60px); }
+.countdown.big .lbl{ font-size:12px; }
+
+/* ------- Карточки каникул ------- */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(290px,1fr));
+  gap:18px;
+  margin-top:38px;
+  text-align:center;
+}
+
+.card{
+  padding:22px 18px 18px;
+  border-radius:20px;
+  background:linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.02));
+  border:1px solid rgba(255,255,255,.13);
+  box-shadow:0 18px 42px rgba(0,0,0,.35);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  transition:border-color .4s, box-shadow .4s, transform .4s;
+}
+
+.card:hover{ transform:translateY(-3px); }
+
+.card.active{
+  border-color:rgba(255,215,106,.55);
+  box-shadow:0 18px 42px rgba(0,0,0,.35), 0 0 34px rgba(255,215,106,.18);
+}
+
+.card h2{
+  margin:0 0 4px;
+  font-size:17px;
+  font-weight:700;
+  color:#fff;
+}
+
+.card .date{
+  margin:0 0 16px;
+  font-size:12.5px;
+  letter-spacing:.03em;
+  color:rgba(168,216,255,.8);
+}
+
+.card .countdown{ gap:8px; }
+.card .unit{ min-width:62px; padding:10px 8px; border-radius:13px; }
+.card .num{ font-size:clamp(20px,3.4vw,28px); }
+.card .lbl{ font-size:10px; margin-top:4px; }
+
+.status{
+  margin:14px 0 0;
+  min-height:20px;
+  font-size:13px;
+  font-weight:600;
+  color:var(--gold);
+  filter:drop-shadow(0 0 10px rgba(255,200,90,.35));
+}
+
+.foot{
+  margin-top:42px;
+  font-size:13px;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:rgba(168,216,255,.5);
+}
+
+@media (prefers-reduced-motion: reduce){
+  .card{ transition:none; }
+}
