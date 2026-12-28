@@ -100,6 +100,12 @@ body {
   filter: blur(1.2px);
 }
 
+/* на телефонах размытие и полноэкранный blend слишком дороги */
+@media (max-width: 620px) {
+  .flakes-front i { filter: none; }
+  .grain { display: none; }
+}
+
 @keyframes snow-drift {
   0% {
     transform: translate3d(0, -8vh, 0);
@@ -735,6 +741,12 @@ html.tv-mode body {
   height: 100vh;
   overflow: hidden;
 }
+
+/* разгрузка слабого GPU старого ТВ: без полноэкранного
+   mix-blend-mode, без блюра ближнего снега и пульсации точки */
+html.tv-mode .grain { display: none; }
+html.tv-mode .flakes-front i { filter: none; }
+html.tv-mode .dot { animation: none; }
 
 /* всё лишнее убираем, оставляем суть */
 html.tv-mode .bar-line,

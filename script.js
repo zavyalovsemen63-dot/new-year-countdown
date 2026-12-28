@@ -76,6 +76,14 @@
      --------------------------------------------------------- */
   const el = (id) => document.getElementById(id);
 
+  /* пишем в DOM только когда значение реально изменилось:
+     на слабом ТВ лишние перерисовки каждую секунду заметны */
+  const setText = (node, value) => {
+    if (!node) return;
+    const s = String(value);
+    if (node.textContent !== s) node.textContent = s;
+  };
+
   const nyYear = el('ny-year');
   const yearNum = el('year-num');
   const yearPct = el('year-pct');
@@ -200,29 +208,37 @@
   /* ---------------------------------------------------------
      Тик
      --------------------------------------------------------- */
+  let dayKey = '';
+  let dayLabel = '';
+
   function tick() {
     const now = new Date();
 
     if (todayEl) {
-      todayEl.textContent = now.toLocaleDateString('ru-RU', {
-        day: 'numeric', month: 'long', weekday: 'short'
-      });
+      const key = now.getFullYear() + '-' + now.getMonth() + '-' + now.getDate();
+      if (key !== dayKey) {
+        dayKey = key;
+        dayLabel = now.toLocaleDateString('ru-RU', {
+          day: 'numeric', month: 'long', weekday: 'short'
+        });
+      }
+      setText(todayEl, dayLabel);
     }
 
     /* --- Новый год --- */
     const ny = nextNewYear(now);
     const d = split(ny - now);
 
-    daysEl.textContent = d.days;
-    daysWordEl.textContent = daysWord(d.days);
-    hoursEl.textContent = pad(d.hours);
-    minEl.textContent = pad(d.minutes);
-    secEl.textContent = pad(d.seconds);
+    setText(daysEl, d.days);
+    setText(daysWordEl, daysWord(d.days));
+    setText(hoursEl, pad(d.hours));
+    setText(minEl, pad(d.minutes));
+    setText(secEl, pad(d.seconds));
 
-    nyYear.textContent = ny.getFullYear();
-    if (eyebrow) eyebrow.textContent = 'до полуночи · ' + fmtRoman(new Date(ny.getTime() - 864e5));
-    if (footYears) footYears.textContent = (ny.getFullYear() - 1) + ' → ' + ny.getFullYear();
-    if (dialCap) dialCap.textContent = 'до ' + fmtRoman(ny) + ' · 00:00';
+    setText(nyYear, ny.getFullYear());
+    setText(eyebrow, 'до полуночи · ' + fmtRoman(new Date(ny.getTime() - 864e5)));
+    setText(footYears, (ny.getFullYear() - 1) + ' → ' + ny.getFullYear());
+    setText(dialCap, 'до ' + fmtRoman(ny) + ' · 00:00');
 
     updateHands(now);
 
@@ -230,9 +246,10 @@
     const yStart = new Date(now.getFullYear(), 0, 1);
     const yEnd = new Date(now.getFullYear() + 1, 0, 1);
     const pct = ((now - yStart) / (yEnd - yStart)) * 100;
-    yearNum.textContent = now.getFullYear();
-    yearPct.textContent = Math.floor(pct) + ' %';
-    yearFill.style.width = pct.toFixed(2) + '%';
+    setText(yearNum, now.getFullYear());
+    setText(yearPct, Math.floor(pct) + ' %');
+    const pctW = pct.toFixed(2) + '%';
+    if (yearFill.style.width !== pctW) yearFill.style.width = pctW;
 
     /* --- каникулы --- */
     const h = holidaysFor(now);
@@ -242,34 +259,34 @@
 
     if (agendaEl) agendaEl.classList.toggle('is-off', !season);
 
-    startDate.textContent = fmtShort(h.start);
-    endDate.textContent = fmtShort(new Date(h.end.getTime() - 1));
+    setText(startDate, fmtShort(h.start));
+    setText(endDate, fmtShort(new Date(h.end.getTime() - 1)));
     if (holRange) holRange.textContent = fmtRoman(h.start) + ' — ' + fmtRoman(new Date(h.end.getTime() - 1));
 
     if (h.active) {
       const dayNum = Math.floor((now - h.start) / 864e5) + 1;
-      startDays.textContent = dayNum;
-      startWord.textContent = 'день идёт';
+      setText(startDays, dayNum);
+      setText(startWord, 'день идёт');
     } else {
-      startDays.textContent = untilStart.days;
-      startWord.textContent = daysWord(untilStart.days);
+      setText(startDays, untilStart.days);
+      setText(startWord, daysWord(untilStart.days));
     }
-    endDays.textContent = untilEnd.days;
-    endWord.textContent = daysWord(untilEnd.days);
+    setText(endDays, untilEnd.days);
+    setText(endWord, daysWord(untilEnd.days));
 
     startRow.classList.toggle('active', h.active);
     endRow.classList.toggle('active', h.active);
 
     const totalDays = Math.round((h.end - h.start) / 864e5);
     if (noteLeft) {
-      noteLeft.textContent = h.active
+      setText(noteLeft, h.active
         ? 'каникулы · осталось ' + Math.max(1, untilEnd.days + 1) + ' ' + daysWord(Math.max(1, untilEnd.days + 1))
-        : 'каникулы · ' + totalDays + ' ' + daysWord(totalDays);
+        : 'каникулы · ' + totalDays + ' ' + daysWord(totalDays));
     }
     if (noteRight) {
-      noteRight.textContent = h.active
+      setText(noteRight, h.active
         ? 'свобода до ' + fmtRoman(new Date(h.end.getTime() - 1))
-        : 'до начала · ' + untilStart.days + ' ' + daysWord(untilStart.days);
+        : 'до начала · ' + untilStart.days + ' ' + daysWord(untilStart.days));
     }
 
     /* --- заголовок вкладки --- */
@@ -335,6 +352,7 @@
      --------------------------------------------------------- */
   const tvBtn = el('tv');
   let idleTimer = null;
+  let snowRebuild = null; /* назначается ниже, когда снег готов */
 
   function setIdle(on) {
     root.classList.toggle('is-idle', on);
@@ -357,6 +375,8 @@
     if (remember) {
       try { localStorage.setItem('ny-tv', tvMode ? '1' : '0'); } catch (e) {}
     }
+    /* в ТВ-режиме снега меньше — пересобираем слои на лету */
+    if (snowRebuild) snowRebuild(false);
     armIdle();
   }
 
@@ -397,9 +417,14 @@
   });
 
   /* ---------------------------------------------------------
-     Снег: два слоя — дальний мелкий и ближний крупный с блюром
+     Снег: два слоя — дальний мелкий и ближний крупный с блюром.
+     Профиль зависит от экрана: на ТВ и телефонах частиц заметно
+     меньше, падают они медленнее, а блюр ближнего слоя отключён
+     в CSS — старому железу так легче.
      --------------------------------------------------------- */
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const flakesBack = el('flakes');
+  const flakesFront = el('flakes-front');
 
   function makeSnow(box, count, opts) {
     if (!box) return;
@@ -420,18 +445,68 @@
     box.appendChild(frag);
   }
 
-  if (!reduce) {
-    const wide = window.innerWidth > 900;
-    const narrow = window.innerWidth <= 620;
+  function snowProfile() {
+    const w = window.innerWidth || 1280;
+
+    /* ТВ: медленный спокойный снег, минимум частиц */
+    if (root.classList.contains('tv-mode')) {
+      return {
+        key: 'tv',
+        back: { count: 56, min: 1.2, max: 2.8, durMin: 26, durMax: 52, sway: 2.6, opMin: 0.2, opMax: 0.55 },
+        front: { count: 5, min: 3.6, max: 6.4, durMin: 22, durMax: 34, sway: 6, opMin: 0.12, opMax: 0.26 }
+      };
+    }
+
+    /* телефон: меньше и без размытия (см. CSS) */
+    if (w <= 620) {
+      return {
+        key: 'narrow',
+        back: { count: 64, min: 0.9, max: 2.4, durMin: 16, durMax: 40, sway: 3.4, opMin: 0.22, opMax: 0.66 },
+        front: { count: 7, min: 3.2, max: 6, durMin: 10, durMax: 20, sway: 9, opMin: 0.14, opMax: 0.3 }
+      };
+    }
+
+    if (w <= 900) {
+      return {
+        key: 'mid',
+        back: { count: 130, min: 0.9, max: 2.5, durMin: 15, durMax: 39, sway: 3.4, opMin: 0.22, opMax: 0.68 },
+        front: { count: 14, min: 3.4, max: 6.6, durMin: 9, durMax: 19, sway: 9, opMin: 0.14, opMax: 0.32 }
+      };
+    }
+
+    return {
+      key: 'wide',
+      back: { count: 220, min: 0.9, max: 2.6, durMin: 14, durMax: 38, sway: 3.4, opMin: 0.22, opMax: 0.7 },
+      front: { count: 26, min: 3.4, max: 7, durMin: 8, durMax: 18, sway: 10, opMin: 0.14, opMax: 0.34 }
+    };
+  }
+
+  let snowKey = '';
+
+  function buildSnow(force) {
+    if (!flakesBack) return;
+    const p = snowProfile();
+    if (!force && p.key === snowKey) return;
+    snowKey = p.key;
+
+    flakesBack.textContent = '';
+    if (flakesFront) flakesFront.textContent = '';
+    if (reduce) return;
 
     /* дальний план: мелкие, частые, медленные */
-    makeSnow(el('flakes'), narrow ? 90 : (wide ? 220 : 150), {
-      min: 0.9, max: 2.6, durMin: 14, durMax: 38, sway: 3.4, opMin: 0.22, opMax: 0.7
-    });
+    makeSnow(flakesBack, p.back.count, p.back);
 
-    /* ближний план: крупные, размытые, быстрые */
-    makeSnow(el('flakes-front'), narrow ? 12 : (wide ? 26 : 18), {
-      min: 3.4, max: 7, durMin: 8, durMax: 18, sway: 10, opMin: 0.14, opMax: 0.34
-    });
+    /* ближний план: крупные, быстрые, чуть размытые */
+    if (flakesFront) makeSnow(flakesFront, p.front.count, p.front);
   }
+
+  snowRebuild = buildSnow;
+  buildSnow(true);
+
+  /* при смене размера окна пересобираем только если сменился профиль */
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => buildSnow(false), 300);
+  });
 })();
