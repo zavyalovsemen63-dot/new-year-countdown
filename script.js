@@ -21,6 +21,9 @@
     return many;
   }
   const daysWord = (n) => plural(n, 'день', 'дня', 'дней');
+  const hoursWord = (n) => plural(n, 'час', 'часа', 'часов');
+  const minutesWord = (n) => plural(n, 'минута', 'минуты', 'минут');
+  const secondsWord = (n) => plural(n, 'секунда', 'секунды', 'секунд');
 
   const fmtShort = (d) =>
     d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
@@ -90,6 +93,7 @@
   const yearFill = el('year-fill');
   const daysEl = el('days');
   const daysWordEl = el('days-word');
+  const countEl = el('count');
   const hoursEl = el('hours');
   const minEl = el('minutes');
   const secEl = el('seconds');
@@ -229,8 +233,27 @@
     const ny = nextNewYear(now);
     const d = split(ny - now);
 
-    setText(daysEl, d.days);
-    setText(daysWordEl, daysWord(d.days));
+    /* крупная цифра — старшая ненулевая единица: дни → часы → минуты → секунды.
+       Когда дни кончились, вместо «0 дней» показываем часы, и так далее. */
+    const lead = d.days > 0 ? 'days'
+      : d.hours > 0 ? 'hours'
+      : d.minutes > 0 ? 'minutes' : 'seconds';
+
+    if (lead === 'days') {
+      setText(daysEl, d.days);
+      setText(daysWordEl, daysWord(d.days));
+    } else if (lead === 'hours') {
+      setText(daysEl, d.hours);
+      setText(daysWordEl, hoursWord(d.hours));
+    } else if (lead === 'minutes') {
+      setText(daysEl, d.minutes);
+      setText(daysWordEl, minutesWord(d.minutes));
+    } else {
+      setText(daysEl, d.seconds);
+      setText(daysWordEl, secondsWord(d.seconds));
+    }
+    if (countEl && countEl.dataset.lead !== lead) countEl.dataset.lead = lead;
+
     setText(hoursEl, pad(d.hours));
     setText(minEl, pad(d.minutes));
     setText(secEl, pad(d.seconds));

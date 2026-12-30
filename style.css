@@ -460,6 +460,17 @@ html[data-theme="light"] .theme-dot {
   transform: translateY(-0.55em);
 }
 
+/* старшая единица уезжает в крупную цифру: младшие мелкие убираем */
+.count[data-lead="hours"] .part-hours,
+.count[data-lead="hours"] .colon-1,
+.count[data-lead="minutes"] .part-hours,
+.count[data-lead="minutes"] .colon-1,
+.count[data-lead="minutes"] .part-minutes,
+.count[data-lead="minutes"] .colon-2 { display: none; }
+
+.count[data-lead="seconds"] .parts,
+.count[data-lead="seconds"] .count-rule { display: none; }
+
 /* ---------- прогресс года ---------- */
 
 .year {
